@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin Panel · Raman MBA Study Portal (Stage 2)</title>
+<style>
+:root{--n:#1b1f4b;--p:#6c3fc5;--bg:#f4f2fb;--c:#fff;--b:#dcd6ee;--t:#1f2430;--m:#667;--r:#d64545;--g:#1f9d55}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--t)}
+.layout{display:flex;min-height:100vh}
+aside{width:248px;background:var(--n);color:#fff;padding:18px 12px;flex-shrink:0;display:flex;flex-direction:column;gap:4px}
+aside h2{font-size:15px;margin:0 8px 12px;line-height:1.3}
+aside button{width:100%;text-align:left;background:transparent;color:rgba(255,255,255,.85);border:0;padding:9px 12px;border-radius:8px;cursor:pointer;font-size:13.5px;font-weight:600}
+aside button:hover,aside button.on{background:var(--p);color:#fff}
+.main-col{flex:1;min-width:0;display:flex;flex-direction:column}
+header{background:#fff;border-bottom:1px solid var(--b);padding:12px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.wrap{padding:18px;max-width:1160px;width:100%}
+.card{background:var(--c);border:1px solid var(--b);border-radius:12px;padding:16px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.stat b{display:block;font-size:24px;color:var(--p)}
+.pb,.sb,.db{padding:8px 13px;border-radius:8px;cursor:pointer;font-weight:600;border:0;font-size:13px}
+.pb{background:var(--p);color:#fff}.sb{background:#efeaf9;color:var(--p)}.db{background:#fde8e8;color:var(--r)}
+input,select,textarea{width:100%;padding:9px;border:1px solid var(--b);border-radius:8px;margin:5px 0 10px;font-size:14px;background:#fff;color:var(--t)}
+textarea{min-height:84px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:8px;border-bottom:1px solid var(--b);text-align:left;vertical-align:top}
+.msg{font-size:13px;color:var(--g);margin-left:8px}
+.err{font-size:13px;color:var(--r);margin-left:8px}
+.thumb{height:44px;border-radius:6px;object-fit:cover}
+@media(max-width:820px){
+  .layout{flex-direction:column}
+  aside{width:100%;flex-direction:row;overflow-x:auto;padding:10px}
+  aside h2{display:none}
+  aside button{width:auto;white-space:nowrap}
+}
+</style>
+</head>
+<body>
+<div id="root">Checking authentication...</div>
+<script>
+const $ = s => document.getElementById(s);
+const E = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let tab = 'overview';
+let subjects = [], units = [], editingMaterial = null, editingMcq = null, editingMock = null;
+
+const SIDEBAR = [
+  ['overview','Overview'],['materials','Study Materials'],['mcqs','MCQ Manager'],
+  ['mocks','Mock Tests'],['videos','Videos'],['announcements','Announcements'],
+  ['blogs','Blogs'],['founder','Founder'],['images','Images'],
+  ['settings','Website Settings'],['account','Admin Account']
+];
+
+async function api(url, opts={}) {
+  const r = await fetch(url, opts);
+  const d = await r.json().catch(()=>({}));
+  if (!r.ok) throw new Error(d.error || 'Request failed');
+  return d;
+}
+
+async function uploadFile(file, folder='uploads') {
+  const fd = new FormData();
+  fd.append('file', file);
+  fd.append('folder', folder);
+  return api('/api/admin/upload', { method:'POST', body:fd });
+}
+
+function loginView() {
+  $('root').innerHTML = `
+    <div style="max-width:420px;margin:70px auto;padding:0 16px">
+      <div class="card">
+        <h2 style="margin-top:0">Admin Login</h2>
+        <p style="font-size:13px;color:var(--m)">Owner access only · study.ramanmbalpu.in</p>
+        <form onsubmit="doLogin(event)">
+          <label>Username</label><input id="lu" required>
+          <label>Password</label><input id="lp" type="password" required>
+          <button class="pb" type="submit" style="width:100%">Login</button>
+          <div id="lerr" class="err" style="margin-top:8px"></div>
+        </form>
+      </div>
+    </div>`;
+}
+
+async function doLogin(e) {
+  e.preventDefault();
+  try {
+    await api('/api/admin/login', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({username:$('lu').value,password:$('lp').value}) });
+    await loadMeta();
+    dashView();
+  } catch (err) { $('lerr').textContent = err.message; }
+}
+
+async function logout() { await fetch('/api/admin/logout',{method:'POST'}); loginView(); }
+
+async function loadMeta() {
+  const boot = await api('/api/bootstrap');
+  subjects = boot.subjects || [];
+  units = boot.units || [];
+}
+
+function subjectOptions(selectedId='') {
+  return subjects.map(s => `<option value="${s.id}" ${Number(selectedId)===Number(s.id)?'selected':''}>${E(s.name)}</option>`).join('');
+}
+
+function unitOptions(subjectId, selectedUnit='') {
+  const list = units.filter(u => Number(u.subject_id) === Number(subjectId));
+  const arr = list.length ? list : Array.from({length:14},(_,i)=>({unit_number:i+1,title:'Unit '+(i+1)}));
+  return arr.map(u => `<option value="${u.unit_number}" ${Number(selectedUnit)===Number(u.unit_number)?'selected':''}>Unit ${u.unit_number}</option>`).join('');
+}
+
+async function dashView() {
+  const navHtml = `<aside><h2>Raman MBA Admin<br><small style="opacity:.7;font-weight:400">Stage 2 CMS</small></h2>
+    ${SIDEBAR.map(([k,t])=>`<button class="${tab===k?'on':''}" onclick="tab='${k}';editingMaterial=null;editingMcq=null;editingMock=null;dashView()">${t}</button>`).join('')}
+  </aside>`;
+
+  let content = '';
+  try {
+    if (tab === 'overview') {
+      const [ov, res] = await Promise.all([api('/api/admin/overview'), api('/api/admin/test-results')]);
+      content = `<div class="grid">
+        ${[['Materials',ov.materials],['MCQs',ov.mcqs],['Mock Tests',ov.mock_tests],['Images',ov.images],['Blogs',ov.blogs],['Results',ov.test_results],['Feedback',ov.feedback]]
+          .map(([l,v])=>`<div class="card stat"><span style="color:var(--m);font-size:13px">${l}</span><b>${v}</b></div>`).join('')}
+      </div>
+      <div class="card"><h3>Recent Student Mock Test Scores</h3><table><tr><th>Student</th><th>Scope</th><th>Score</th><th>%</th></tr>
+        ${res.slice(0,15).map(r=>`<tr><td>${E(r.student_name)}</td><td>${E(r.scope)}</td><td>${r.score ?? r.correct_count} (${r.correct_count}/${r.total_questions})</td><td>${r.percentage}%</td></tr>`).join('')}
+      </table></div>`;
+    } else if (tab === 'materials') {
+      const items = await api('/api/admin/materials');
+      const em = editingMaterial || {};
+      const defSub = em.subject_id || (subjects[0]?.id || 1);
+      content = `<div class="card"><h3>${em.id?'Edit / Replace Study Material':'Upload Study Material (PDF / Notes)'}</h3>
+        <form onsubmit="saveMaterial(event)">
+          <input id="m-title" placeholder="Title" value="${E(em.title||'')}" required>
+          <textarea id="m-desc" placeholder="Description">${E(em.description||'')}</textarea>
+          <div class="grid">
+            <div><label>Subject</label><select id="m-sub" onchange="$('m-unit').innerHTML=unitOptions(this.value)">${subjectOptions(defSub)}</select></div>
+            <div><label>Unit (1-14)</label><select id="m-unit">${unitOptions(defSub, em.unit_number||1)}</select></div>
+            <div><label>Type</label><select id="m-type"><option value="pdf" ${em.material_type==='pdf'?'selected':''}>PDF Notes</option><option value="handwritten" ${em.material_type==='handwritten'?'selected':''}>Handwritten</option></select></div>
+          </div>
+          <label>${em.id?'Replace PDF File (optional)':'Upload PDF File (Cloudflare R2)'}</label><input id="m-file" type="file" accept=".pdf,image/*">
+          <input id="m-url" placeholder="External Link (optional)" value="${E(em.external_url||'')}">
+          <button class="pb" type="submit">${em.id?'Update Material':'Save Material'}</button>
+          ${em.id?`<button type="button" class="sb" onclick="editingMaterial=null;dashView()">Cancel</button>`:''}
+          <span id="m-err" class="err"></span>
+        </form></div>
+        <div class="card"><table><tr><th>Title</th><th>Subject / Unit</th><th>File</th><th>Actions</th></tr>
+          ${items.map(i=>`<tr><td><b>${E(i.title)}</b></td><td>${E(i.subject_name||'General')} · U${i.unit_number||'-'}</td>
+            <td>${i.file_key?`<a href="/api/files/${encodeURIComponent(i.file_key)}" target="_blank">Open PDF</a>`:'Link'}</td>
+            <td><button class="sb" onclick='editingMaterial=${JSON.stringify(i).replace(/'/g,"&#39;")};dashView()'>Edit</button>
+            <button class="db" onclick="del('/api/admin/materials/${i.id}')">Delete</button></td></tr>`).join('')}
+        </table></div>`;
+    } else if (tab === 'mcqs') {
+      const items = await api('/api/admin/mcqs');
+      const eq = editingMcq || {};
+      const opts = eq.options_json ? JSON.parse(eq.options_json) : ['','','',''];
+      const defSub = eq.subject_id || (subjects[0]?.id || 1);
+      content = `<div class="card"><h3>${eq.id?'Edit MCQ':'Create MCQ Question'}</h3>
+        <form onsubmit="saveMcq(event)">
+          <div class="grid">
+            <div><label>Subject</label><select id="q-sub" onchange="$('q-unit').innerHTML=unitOptions(this.value)">${subjectOptions(defSub)}</select></div>
+            <div><label>Unit (1-14)</label><select id="q-unit">${unitOptions(defSub, eq.unit_number||1)}</select></div>
+            <div><label>Correct Option</label><select id="q-ans">
+              ${[0,1,2,3].map(n=>`<option value="${n}" ${Number(eq.correct_index)===n?'selected':''}>Option ${n+1}</option>`).join('')}
+            </select></div>
+          </div>
+          <textarea id="q-text" placeholder="Question text" required>${E(eq.question||'')}</textarea>
+          <div class="grid">
+            <input id="q-o0" placeholder="Option 1" value="${E(opts[0]||'')}" required>
+            <input id="q-o1" placeholder="Option 2" value="${E(opts[1]||'')}" required>
+            <input id="q-o2" placeholder="Option 3" value="${E(opts[2]||'')}" required>
+            <input id="q-o3" placeholder="Option 4" value="${E(opts[3]||'')}" required>
+          </div>
+          <textarea id="q-exp" placeholder="Explanation for the correct answer">${E(eq.explanation||'')}</textarea>
+          <button class="pb" type="submit">${eq.id?'Update MCQ':'Add MCQ'}</button>
+          ${eq.id?`<button type="button" class="sb" onclick="editingMcq=null;dashView()">Cancel</button>`:''}
+          <span id="q-err" class="err"></span>
+        </form></div>
+        <div class="card"><table><tr><th>Question</th><th>Subject/Unit</th><th>Actions</th></tr>
+          ${items.slice(0,100).map(i=>`<tr><td>${E(i.question)}</td><td>S${i.subject_id} · U${i.unit_id}</td>
+            <td><button class="sb" onclick='editingMcq=${JSON.stringify(i).replace(/'/g,"&#39;")};dashView()'>Edit</button>
+            <button class="db" onclick="del('/api/admin/mcqs/${i.id}')">Delete</button></td></tr>`).join('')}
+        </table></div>`;
+    } else if (tab === 'mocks') {
+      const [mocks, results] = await Promise.all([api('/api/admin/mock-tests'), api('/api/admin/test-results')]);
+      const em = editingMock || {};
+      content = `<div class="card"><h3>${em.id?'Edit Mock Test':'Create Full-Length Mock Test'}</h3>
+        <form onsubmit="saveMock(event)">
+          <input id="mk-title" placeholder="Mock Test Title" value="${E(em.title||'')}" required>
+          <div class="grid">
+            <div><label>Subject Scope</label><select id="mk-sub"><option value="">Mixed (All Subjects)</option>${subjectOptions(em.subject_id||'')}</select></div>
+            <div><label>Questions</label><input id="mk-q" type="number" min="5" value="${em.question_count||30}" required></div>
+            <div><label>Duration (mins)</label><input id="mk-d" type="number" min="5" value="${em.duration_minutes||60}" required></div>
+            <div><label>Marks / Question</label><input id="mk-m" type="number" step="0.5" value="${em.marks_per_question||1}" required></div>
+            <div><label>Negative Marking</label><input id="mk-n" type="number" step="0.25" value="${em.negative_marking||0}"></div>
+          </div>
+          <textarea id="mk-ins" placeholder="Exam instructions for students">${E(em.instructions||'')}</textarea>
+          <button class="pb" type="submit">${em.id?'Update Mock Test':'Create Mock Test'}</button>
+          ${em.id?`<button type="button" class="sb" onclick="editingMock=null;dashView()">Cancel</button>`:''}
+        </form></div>
+        <div class="card"><h3>Mock Tests</h3><table><tr><th>Title</th><th>Duration</th><th>Marks</th><th>Neg.</th><th>Actions</th></tr>
+          ${mocks.map(m=>`<tr><td>${E(m.title)}</td><td>${m.duration_minutes}m</td><td>${m.marks_per_question}</td><td>${m.negative_marking}</td>
+            <td><button class="sb" onclick='editingMock=${JSON.stringify(m).replace(/'/g,"&#39;")};dashView()'>Edit</button>
+            <button class="db" onclick="del('/api/admin/mock-tests/${m.id}')">Delete</button></td></tr>`).join('')}
+        </table></div>
+        <div class="card"><h3>Stored Student Results</h3><table><tr><th>Student</th><th>Scope</th><th>Score</th><th>%</th></tr>
+          ${results.map(r=>`<tr><td>${E(r.student_name)}</td><td>${E(r.scope)}</td><td>${r.score ?? r.correct_count}</td><td>${r.percentage}%</td></tr>`).join('')}
+        </table></div>`;
+    } else if (tab === 'videos') {
+      const items = await api('/api/admin/videos');
+      content = `<div class="card"><h3>Add YouTube Video</h3><form onsubmit="addVideo(event)">
+        <input id="v-title" placeholder="Title" required><input id="v-url" placeholder="YouTube URL" required>
+        <textarea id="v-desc" placeholder="Description"></textarea><button class="pb">Add Video</button></form></div>
+        <div class="card"><table>${items.map(i=>`<tr><td>${E(i.title)}</td><td><button class="db" onclick="del('/api/admin/videos/${i.id}')">Delete</button></td></tr>`).join('')}</table></div>`;
+    } else if (tab === 'announcements') {
+      const [items, imgs] = await Promise.all([api('/api/admin/announcements'), api('/api/admin/images')]);
+      content = `<div class="card"><h3>Publish Announcement</h3><form onsubmit="addAnn(event)">
+        <input id="a-title" placeholder="Title" required><textarea id="a-content" placeholder="Notice content" required></textarea>
+        <label>Optional Image (from R2 Library)</label>
+        <select id="a-img"><option value="">None</option>${imgs.map(g=>`<option value="${E(g.file_key)}">${E(g.title)}</option>`).join('')}</select>
+        <label><input id="a-imp" type="checkbox" style="width:auto"> Important</label><br><button class="pb">Publish</button></form></div>
+        <div class="card"><table>${items.map(i=>`<tr><td>${i.image_key?`<img class="thumb" src="/api/files/${encodeURIComponent(i.image_key)}">`:''}</td><td><b>${E(i.title)}</b><br><small>${E(i.content)}</small></td><td><button class="db" onclick="del('/api/admin/announcements/${i.id}')">Delete</button></td></tr>`).join('')}</table></div>`;
+    } else if (tab === 'blogs') {
+      const [items, imgs] = await Promise.all([api('/api/admin/blogs'), api('/api/admin/images')]);
+      content = `<div class="card"><h3>Write Blog Post</h3><form onsubmit="addBlog(event)">
+        <input id="b-title" placeholder="Title" required><input id="b-cat" placeholder="Category" value="Study Tips">
+        <input id="b-exc" placeholder="Excerpt"><textarea id="b-content" placeholder="Content" required></textarea>
+        <label>Featured Image (R2)</label>
+        <select id="b-img"><option value="">None</option>${imgs.map(g=>`<option value="${E(g.file_key)}">${E(g.title)}</option>`).join('')}</select>
+        <select id="b-status"><option value="published">Published</option><option value="draft">Draft</option></select>
+        <button class="pb">Save Blog</button></form></div>
+        <div class="card"><table>${items.map(i=>`<tr><td>${i.featured_image_key?`<img class="thumb" src="/api/files/${encodeURIComponent(i.featured_image_key)}">`:''}</td><td>${E(i.title)} (${E(i.status)})</td><td><button class="db" onclick="del('/api/admin/blogs/${i.id}')">Delete</button></td></tr>`).join('')}</table></div>`;
+    } else if (tab === 'founder') {
+      const f = await api('/api/admin/founder') || {};
+      content = `<div class="card"><h3>Edit Founder Page</h3><form onsubmit="saveFounder(event)">
+        <label>Name</label><input id="f-name" value="${E(f.name||'Raman Nishad')}">
+        <label>Role Title</label><input id="f-role" value="${E(f.role_title||'')}">
+        <label>Mission</label><textarea id="f-mission">${E(f.mission||'')}</textarea>
+        <label>Bio</label><textarea id="f-bio">${E(f.bio||'')}</textarea>
+        <label>Disclaimer</label><textarea id="f-disc">${E(f.disclaimer||'')}</textarea>
+        <button class="pb">Save</button><span id="f-msg" class="msg"></span></form></div>`;
+    } else if (tab === 'images') {
+      const items = await api('/api/admin/images');
+      content = `<div class="card"><h3>Upload Image to Cloudflare R2</h3><form onsubmit="addImage(event)">
+        <input id="g-title" placeholder="Image Title" required><input id="g-alt" placeholder="Alt Text">
+        <input id="g-file" type="file" accept="image/*" required><button class="pb">Upload Image</button><span id="g-err" class="err"></span></form></div>
+        <div class="card"><table><tr><th>Preview</th><th>Title</th><th>Action</th></tr>
+          ${items.map(g=>`<tr><td><img class="thumb" src="/api/files/${encodeURIComponent(g.file_key)}"></td><td>${E(g.title)}</td><td><button class="db" onclick="del('/api/admin/images/${g.id}')">Delete</button></td></tr>`).join('')}
+        </table></div>`;
+    } else if (tab === 'settings') {
+      const s = await api('/api/admin/settings');
+      content = `<div class="card"><h3>Website Appearance & Branding</h3><form onsubmit="saveSettings(event)">
+        <div class="grid">
+          <div><label>Homepage Title</label><input id="s-title" value="${E(s.site_title||'')}"></div>
+          <div><label>Subtitle</label><input id="s-sub" value="${E(s.site_subtitle||'')}"></div>
+          <div><label>Primary Colour</label><input id="s-p" type="color" value="${E(s.primary_color||'#6c3fc5')}"></div>
+          <div><label>Secondary Colour</label><input id="s-s" type="color" value="${E(s.secondary_color||'#1b1f4b')}"></div>
+          <div><label>Background Colour</label><input id="s-bg" type="color" value="${E(s.bg_color||'#f4f2fb')}"></div>
+          <div><label>Font Size</label><input id="s-fs" value="${E(s.font_size_base||'16px')}"></div>
+          <div><label>Card Radius</label><input id="s-cr" value="${E(s.card_radius||'12px')}"></div>
+          <div><label>Button Radius</label><input id="s-br" value="${E(s.button_radius||'8px')}"></div>
+          <div><label>Default Theme</label><select id="s-th"><option value="light" ${s.default_theme==='light'?'selected':''}>Light</option><option value="dark" ${s.default_theme==='dark'?'selected':''}>Dark</option></select></div>
+        </div>
+        <label>Font Family</label><input id="s-ff" value="${E(s.font_family||'')}">
+        <label>Upload New Logo (R2)</label><input id="s-logo" type="file" accept="image/*">
+        <button class="pb">Save Settings</button><span id="s-msg" class="msg"></span></form></div>`;
+    } else if (tab === 'account') {
+      content = `<div class="card" style="max-width:440px"><h3>Change Admin Password</h3><form onsubmit="chPass(event)">
+        <label>Current Password</label><input id="cp" type="password" required>
+        <label>New Password (min 8 chars)</label><input id="np" type="password" minlength="8" required>
+        <button class="pb">Update Password</button><span id="p-msg" class="msg"></span></form></div>`;
+    }
+  } catch (err) {
+    content = `<div class="card"><h3 style="color:var(--r)">Error</h3><p>${E(err.message)}</p></div>`;
+  }
+
+  $('root').innerHTML = `<div class="layout">${navHtml}<div class="main-col">
+    <header><b>Admin Dashboard · study.ramanmbalpu.in</b><div><a href="/" style="margin-right:12px;font-size:13px">View Site</a><button class="sb" onclick="logout()">Logout</button></div></header>
+    <div class="wrap">${content}</div>
+  </div></div>`;
+}
+
+async function del(url) { if(!confirm('Delete this item?')) return; await api(url,{method:'DELETE'}); dashView(); }
+
+async function saveMaterial(e) {
+  e.preventDefault();
+  try {
+    let file_key=null, file_name=null;
+    const f = $('m-file').files[0];
+    if (f) { const up = await uploadFile(f,'materials'); file_key=up.key; file_name=up.file_name; }
+    const payload = {
+      title:$('m-title').value, description:$('m-desc').value,
+      subject_id:Number($('m-sub').value), unit_number:Number($('m-unit').value),
+      material_type:$('m-type').value, external_url:$('m-url').value||null, file_key, file_name
+    };
+    if (editingMaterial?.id) await api('/api/admin/materials/'+editingMaterial.id,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    else await api('/api/admin/materials',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    editingMaterial=null; dashView();
+  } catch (err) { $('m-err').textContent = err.message; }
+}
+
+async function saveMcq(e) {
+  e.preventDefault();
+  try {
+    const payload = {
+      subject_id:Number($('q-sub').value), unit_id:Number($('q-unit').value),
+      question:$('q-text').value,
+      options:[$('q-o0').value,$('q-o1').value,$('q-o2').value,$('q-o3').value],
+      correct_index:Number($('q-ans').value), explanation:$('q-exp').value
+    };
+    if (editingMcq?.id) await api('/api/admin/mcqs/'+editingMcq.id,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    else await api('/api/admin/mcqs',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    editingMcq=null; dashView();
+  } catch (err) { $('q-err').textContent = err.message; }
+}
+
+async function saveMock(e) {
+  e.preventDefault();
+  const payload = {
+    title:$('mk-title').value, subject_id:$('mk-sub').value||null,
+    question_count:Number($('mk-q').value), duration_minutes:Number($('mk-d').value),
+    marks_per_question:Number($('mk-m').value), negative_marking:Number($('mk-n').value),
+    instructions:$('mk-ins').value
+  };
+  if (editingMock?.id) await api('/api/admin/mock-tests/'+editingMock.id,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+  else await api('/api/admin/mock-tests',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+  editingMock=null; dashView();
+}
+
+async function addVideo(e) { e.preventDefault(); await api('/api/admin/videos',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title:$('v-title').value,youtube_url:$('v-url').value,description:$('v-desc').value})}); dashView(); }
+async function addAnn(e) { e.preventDefault(); await api('/api/admin/announcements',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title:$('a-title').value,content:$('a-content').value,image_key:$('a-img').value,is_important:$('a-imp').checked})}); dashView(); }
+async function addBlog(e) { e.preventDefault(); await api('/api/admin/blogs',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title:$('b-title').value,category:$('b-cat').value,excerpt:$('b-exc').value,content:$('b-content').value,featured_image_key:$('b-img').value||null,status:$('b-status').value})}); dashView(); }
+async function saveFounder(e) { e.preventDefault(); await api('/api/admin/founder',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:$('f-name').value,role_title:$('f-role').value,mission:$('f-mission').value,bio:$('f-bio').value,disclaimer:$('f-disc').value})}); $('f-msg').textContent='Saved!'; }
+
+async function addImage(e) {
+  e.preventDefault();
+  try {
+    const f = $('g-file').files[0];
+    const up = await uploadFile(f,'images');
+    await api('/api/admin/images',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title:$('g-title').value,alt_text:$('g-alt').value,file_key:up.key,file_name:up.file_name,mime_type:up.mime_type,size_bytes:up.size_bytes})});
+    dashView();
+  } catch (err) { $('g-err').textContent = err.message; }
+}
+
+async function saveSettings(e) {
+  e.preventDefault();
+  const payload = {
+    site_title:$('s-title').value, site_subtitle:$('s-sub').value,
+    primary_color:$('s-p').value, secondary_color:$('s-s').value, bg_color:$('s-bg').value,
+    font_size_base:$('s-fs').value, card_radius:$('s-cr').value, button_radius:$('s-br').value,
+    default_theme:$('s-th').value, font_family:$('s-ff').value
+  };
+  const logoFile = $('s-logo').files[0];
+  if (logoFile) { const up = await uploadFile(logoFile,'branding'); payload.logo_key = up.key; }
+  await api('/api/admin/settings',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+  $('s-msg').textContent='Saved!';
+}
+
+async function chPass(e) { e.preventDefault(); await api('/api/admin/change-password',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({current_password:$('cp').value,new_password:$('np').value})}); $('p-msg').textContent='Updated!'; e.target.reset(); }
+
+(async function(){
+  try { await api('/api/admin/me'); await loadMeta(); dashView(); } catch { loginView(); }
+})();
+</script>
+</body>
+</html>
