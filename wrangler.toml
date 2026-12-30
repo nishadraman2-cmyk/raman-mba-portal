@@ -16,10 +16,10 @@ binding = "ASSETS"
 [[d1_databases]]
 binding = "DB"
 database_name = "lpu_mba_portal_db"
-database_id = "c24f2f5f-77a5-479a-8f10-17033576"
+database_id = "c24f2f5f-77a5-479a-8f10-17033576dada"
 
 # Cloudflare R2 Bucket Binding for PDFs, notes & images
 # Create with: npx wrangler r2 bucket create lpu-mba-portal-files
-[[r2_buckets]]
-binding = "BUCKET"
-bucket_name = "lpu-mba-portal-files"
+# [[r2_buckets]]
+# binding = "BUCKET"
+# bucket_name = "lpu-mba-portal-files"
