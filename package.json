@@ -1,0 +1,19 @@
+{
+  "name": "study-ramanmbalpu-portal",
+  "version": "2.1.0",
+  "description": "LPU MBA Semester 1 Student Learning Portal Stage 2 (Cloudflare Workers + D1 + R2)",
+  "private": true,
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "db:migrate:local": "wrangler d1 execute DB --local --file=./migrations/0001_initial_schema.sql",
+    "db:seed:local": "wrangler d1 execute DB --local --file=./migrations/0002_seed_data.sql",
+    "db:stage2:local": "wrangler d1 execute DB --local --file=./migrations/0003_stage2_upgrades.sql",
+    "db:migrate:prod": "wrangler d1 execute DB --remote --file=./migrations/0001_initial_schema.sql",
+    "db:seed:prod": "wrangler d1 execute DB --remote --file=./migrations/0002_seed_data.sql",
+    "db:stage2:prod": "wrangler d1 execute DB --remote --file=./migrations/0003_stage2_upgrades.sql"
+  },
+  "devDependencies": {
+    "wrangler": "^3.99.0"
+  }
+}

@@ -1,0 +1,25 @@
+name = "study-ramanmbalpu"
+main = "src/worker.js"
+compatibility_date = "2024-12-01"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+# Custom domain route (uncomment after configuring DNS in Cloudflare)
+# routes = [
+#   { pattern = "study.ramanmbalpu.in", custom_domain = true }
+# ]
+
+# Cloudflare D1 Database Binding
+# Create with: npx wrangler d1 create lpu_mba_portal_db
+[[d1_databases]]
+binding = "DB"
+database_name = "lpu_mba_portal_db"
+database_id = "YOUR_D1_DATABASE_ID"
+
+# Cloudflare R2 Bucket Binding for PDFs, notes & images
+# Create with: npx wrangler r2 bucket create lpu-mba-portal-files
+[[r2_buckets]]
+binding = "BUCKET"
+bucket_name = "lpu-mba-portal-files"

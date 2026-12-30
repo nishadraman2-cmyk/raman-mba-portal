@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Raman MBA Study Portal · LPU Online MBA Semester 1</title>
+<style>
+:root {
+  color-scheme: light;
+  --n: #1b1f4b;
+  --p: #6c3fc5;
+  --pt: #6c3fc5;
+  --l: #efeaf9;
+  --g: #1f9d55;
+  --r: #d64545;
+  --y: #e8a317;
+  --t: #1f2430;
+  --m: #667;
+  --b: #dcd6ee;
+  --bg: #f4f2fb;
+  --c: #ffffff;
+  --h: #1b1f4b;
+  --radius-card: 12px;
+  --radius-btn: 8px;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-size: 16px;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --pt: #b9a4f7;
+  --l: #2a2c5e;
+  --t: #e9e8f5;
+  --m: #a3a6c4;
+  --b: #363a6b;
+  --bg: #12132b;
+  --c: #1c1e42;
+  --h: #d7ccff;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: var(--font); font-size: var(--font-size); line-height: 1.55; background: var(--bg); color: var(--t); }
+header { background: var(--n); color: #fff; position: sticky; top: 0; z-index: 20; box-shadow: 0 2px 12px rgba(0,0,0,.15); }
+.hw { max-width: 1120px; margin: auto; padding: 12px 16px; }
+.brand { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.brand h1 { font-size: 18px; margin: 0; display: flex; align-items: center; gap: 8px; }
+.brand small { display: block; font-size: 12px; opacity: .82; font-weight: 400; }
+.brand img { height: 32px; border-radius: 6px; }
+nav { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+nav::-webkit-scrollbar { display: none; }
+nav button { background: rgba(255,255,255,.12); color: #fff; border: 0; border-radius: var(--radius-btn); padding: 7px 12px; font-size: 13.5px; white-space: nowrap; cursor: pointer; transition: .15s; font-weight: 500; }
+nav button.on, nav button:hover { background: var(--p); }
+main { max-width: 1120px; margin: auto; padding: 18px 16px 48px; }
+.card { background: var(--c); border: 1px solid var(--b); border-radius: var(--radius-card); padding: 16px; margin-bottom: 14px; }
+.hero { background: linear-gradient(135deg, var(--n), var(--p)); color: #fff; border: 0; padding: 24px 20px; }
+.hero h2 { margin: 0 0 6px; color: #fff; font-size: 22px; }
+.hero p { margin: 0; opacity: .9; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 14px; }
+.stat { background: var(--c); border: 1px solid var(--b); border-radius: var(--radius-card); padding: 14px; text-align: center; }
+.stat b { display: block; font-size: 24px; color: var(--pt); }
+.stat span { font-size: 12.5px; color: var(--m); }
+.pb, .sb, .gb, .rb { border-radius: var(--radius-btn); padding: 9px 15px; font-size: 14px; cursor: pointer; font-weight: 600; text-decoration: none; display: inline-block; border: 0; }
+.pb { background: var(--p); color: #fff; }
+.sb { background: var(--c); color: var(--pt); border: 1px solid var(--pt); }
+.gb { background: var(--g); color: #fff; }
+.rb { background: var(--r); color: #fff; }
+.tag { font-size: 13px; color: var(--m); }
+.badge { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11.5px; background: var(--l); color: var(--pt); font-weight: 600; }
+.badge.imp { background: #fde8e8; color: var(--r); }
+.badge.ok { background: #e6f7ed; color: var(--g); }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 10px 0; }
+input, select, textarea { padding: 9px 11px; border: 1px solid var(--b); border-radius: var(--radius-btn); font-size: 14px; background: var(--c); color: var(--t); max-width: 100%; }
+textarea { width: 100%; min-height: 90px; }
+.opt { display: block; width: 100%; text-align: left; padding: 11px 14px; margin: 8px 0; border: 1px solid var(--b); border-radius: var(--radius-btn); background: var(--c); color: var(--t); cursor: pointer; font-size: 14.5px; transition: .12s; }
+.opt:hover { border-color: var(--p); background: var(--l); }
+.opt.sel { border-color: var(--p); background: var(--l); font-weight: 600; }
+.opt.ok { border-color: var(--g); background: #e6f7ed; color: #125c31; font-weight: 600; }
+.opt.bad { border-color: var(--r); background: #fde8e8; color: #8c2323; font-weight: 600; }
+.timer { font-size: 18px; font-weight: 700; padding: 6px 12px; border-radius: var(--radius-btn); background: var(--l); color: var(--pt); font-variant-numeric: tabular-nums; }
+.timer.warn { background: #fde8e8; color: var(--r); }
+.palette { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.pal-btn { width: 34px; height: 34px; border-radius: 6px; border: 1px solid var(--b); background: var(--c); color: var(--t); cursor: pointer; font-size: 12.5px; font-weight: 600; }
+.pal-btn.cur { outline: 2px solid var(--p); }
+.pal-btn.ans { background: var(--g); color: #fff; border-color: var(--g); }
+.pal-btn.rev { background: var(--y); color: #fff; border-color: var(--y); }
+.exp { background: var(--l); border-left: 4px solid var(--p); padding: 10px 14px; border-radius: 8px; font-size: 13.5px; margin-top: 10px; }
+.disclaimer { background: var(--l); border-left: 4px solid var(--p); padding: 10px 14px; border-radius: 8px; font-size: 13px; margin-top: 12px; }
+.media-img { width: 100%; max-height: 220px; object-fit: cover; border-radius: 8px; margin-bottom: 10px; }
+footer { text-align: center; padding: 20px; color: var(--m); font-size: 13px; border-top: 1px solid var(--b); }
+</style>
+</head>
+<body>
+<header>
+  <div class="hw">
+    <div class="brand">
+      <div>
+        <h1><img id="site-logo" style="display:none" alt="Logo"><span id="site-title">Raman MBA Study Portal</span></h1>
+        <small id="site-subtitle">LPU Online MBA · Semester 1 Learning Portal</small>
+      </div>
+      <div class="row" style="margin:0">
+        <button class="sb" id="theme-btn" style="padding:5px 10px;font-size:12px" onclick="toggleTheme()">Dark Mode</button>
+        <a class="pb" href="/admin.html" style="padding:5px 10px;font-size:12px">Admin</a>
+      </div>
+    </div>
+    <nav id="nav"></nav>
+  </div>
+</header>
+<main id="app"><div class="card">Loading portal...</div></main>
+<footer>
+  <div>© 2026 Raman MBA Student Help Portal · study.ramanmbalpu.in</div>
+  <div style="margin-top:4px">Independent student-help platform, not officially affiliated with or endorsed by Lovely Professional University (LPU).</div>
+</footer>
+
+<script>
+const $ = s => document.getElementById(s);
+const E = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+let state = {
+  view: 'home',
+  settings: {},
+  subjects: [],
+  units: [],
+  announcements: [],
+  mockTests: [],
+  founder: null,
+  mcqs: [],
+  // Practice state
+  pSub: '', pUnit: '', pIdx: 0, pAns: {},
+  // Mock test state
+  exam: null,
+  timerId: null
+};
+
+const navItems = [
+  ['home','Home'],
+  ['subjects','Subjects'],
+  ['practice','MCQ Practice'],
+  ['mock','Mock Tests'],
+  ['materials','Study Materials'],
+  ['videos','Videos'],
+  ['announcements','Announcements'],
+  ['blogs','Blogs'],
+  ['resources','Resources'],
+  ['founder','Founder'],
+  ['contact','Contact']
+];
+
+function toggleTheme() {
+  const cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', cur);
+  localStorage.setItem('theme', cur);
+  $('theme-btn').textContent = cur === 'dark' ? 'Light Mode' : 'Dark Mode';
+}
+
+function applySettings(s) {
+  const r = document.documentElement.style;
+  if (s.primary_color) { r.setProperty('--p', s.primary_color); r.setProperty('--pt', s.primary_color); }
+  if (s.secondary_color) r.setProperty('--n', s.secondary_color);
+  if (s.bg_color) r.setProperty('--bg', s.bg_color);
+  if (s.card_color) r.setProperty('--c', s.card_color);
+  if (s.font_family) r.setProperty('--font', s.font_family);
+  if (s.font_size_base) r.setProperty('--font-size', s.font_size_base);
+  if (s.card_radius) r.setProperty('--radius-card', s.card_radius);
+  if (s.button_radius) r.setProperty('--radius-btn', s.button_radius);
+  if (s.site_title) $('site-title').textContent = s.site_title;
+  if (s.site_subtitle) $('site-subtitle').textContent = s.site_subtitle;
+  if (s.logo_key) { $('site-logo').src = '/api/files/' + encodeURIComponent(s.logo_key); $('site-logo').style.display = 'inline-block'; }
+  if (s.dark_mode_enabled === 'false') $('theme-btn').style.display = 'none';
+}
+
+async function api(url) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error('Request failed');
+  return r.json();
+}
+
+function go(v) {
+  if (state.view === 'mock' && state.exam && !state.exam.submitted && v !== 'mock') {
+    if (!confirm('Leave ongoing mock test? Your timer will stop.')) return;
+    stopTimer(); state.exam = null;
+  }
+  state.view = v;
+  render();
+  window.scrollTo(0, 0);
+}
+
+function stopTimer() {
+  if (state.timerId) { clearInterval(state.timerId); state.timerId = null; }
+}
+
+function fmtTime(sec) {
+  const m = Math.floor(sec / 60), s = sec % 60;
+  return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}
+
+function subjectName(id) {
+  const s = state.subjects.find(x => Number(x.id) === Number(id));
+  return s ? s.name : 'All Subjects';
+}
+
+async function loadPracticeMcqs() {
+  const qs = [];
+  if (state.pSub) qs.push('subject_id=' + encodeURIComponent(state.pSub));
+  if (state.pUnit) qs.push('unit_id=' + encodeURIComponent(state.pUnit));
+  state.mcqs = await api('/api/mcqs' + (qs.length ? '?' + qs.join('&') : ''));
+  state.pIdx = 0;
+  state.pAns = {};
+  renderPractice();
+}
+
+function renderPractice() {
+  const app = $('app');
+  const unitList = state.pSub
+    ? state.units.filter(u => Number(u.subject_id) === Number(state.pSub))
+    : Array.from({length:14}, (_,i)=>({unit_number:i+1, id:i+1, title:'Unit '+(i+1)}));
+
+  const filterBar = `
+    <div class="card">
+      <h3 style="margin:0 0 8px;color:var(--h)">Unit-wise MCQ Practice</h3>
+      <div class="row">
+        <select onchange="state.pSub=this.value;state.pUnit='';loadPracticeMcqs()">
+          <option value="">All Subjects</option>
+          ${state.subjects.map(s=>`<option value="${s.id}" ${String(state.pSub)===String(s.id)?'selected':''}>${E(s.name)}</option>`).join('')}
+        </select>
+        <select onchange="state.pUnit=this.value;loadPracticeMcqs()">
+          <option value="">All Units (1–14)</option>
+          ${unitList.map(u=>`<option value="${u.unit_number||u.id}" ${String(state.pUnit)===String(u.unit_number||u.id)?'selected':''}>Unit ${u.unit_number||u.id}</option>`).join('')}
+        </select>
+        <button class="pb" onclick="loadPracticeMcqs()">Load Questions</button>
+        <span class="tag">${state.mcqs.length} MCQ(s)</span>
+      </div>
+    </div>`;
+
+  if (!state.mcqs.length) {
+    app.innerHTML = filterBar + `<div class="card tag">No MCQs found for this selection yet. Add questions from the Admin Panel → MCQ Manager.</div>`;
+    return;
+  }
+
+  const q = state.mcqs[state.pIdx];
+  let opts = [];
+  try { opts = JSON.parse(q.options_json); } catch { opts = []; }
+  const picked = state.pAns[q.id];
+  const answered = picked !== undefined;
+
+  app.innerHTML = filterBar + `
+    <div class="card">
+      <div class="row" style="justify-content:space-between;margin-top:0">
+        <span class="badge">Question ${state.pIdx + 1} of ${state.mcqs.length}</span>
+        <span class="tag">${E(subjectName(q.subject_id))} · Unit ${E(q.unit_id)}</span>
+      </div>
+      <h3 style="margin:10px 0">${E(q.question)}</h3>
+      ${opts.map((o,i) => {
+        let cls = 'opt';
+        if (answered) {
+          if (i === Number(q.correct_index)) cls += ' ok';
+          else if (i === picked) cls += ' bad';
+        }
+        return `<button class="${cls}" onclick="pickPractice(${q.id},${i})">${String.fromCharCode(65+i)}. ${E(o)}</button>`;
+      }).join('')}
+      ${answered ? `<div class="exp"><b>${picked === Number(q.correct_index) ? 'Correct!' : 'Incorrect.'}</b> ${E(q.explanation || 'No explanation provided.')}</div>` : ''}
+      <div class="row" style="justify-content:space-between;margin-top:14px">
+        <button class="sb" ${state.pIdx===0?'disabled':''} onclick="state.pIdx--;renderPractice()">← Previous</button>
+        <button class="pb" ${state.pIdx>=state.mcqs.length-1?'disabled':''} onclick="state.pIdx++;renderPractice()">Next →</button>
+      </div>
+    </div>`;
+}
+
+function pickPractice(qid, idx) {
+  if (state.pAns[qid] !== undefined) return;
+  state.pAns[qid] = idx;
+  renderPractice();
+}
+
+async function startMock(mockId) {
+  const m = state.mockTests.find(x => Number(x.id) === Number(mockId));
+  if (!m) return;
+  const studentName = ($('st-name')?.value || '').trim() || 'Student';
+  const all = await api('/api/mcqs' + (m.subject_id ? '?subject_id=' + m.subject_id : ''));
+  if (!all.length) {
+    alert('No MCQs available in database for this mock test yet. Add MCQs from the Admin Panel.');
+    return;
+  }
+  const shuffled = [...all].sort(() => Math.random() - 0.5).slice(0, m.question_count);
+  stopTimer();
+  state.exam = {
+    meta: m,
+    studentName,
+    questions: shuffled,
+    answers: {},
+    marked: {},
+    idx: 0,
+    remaining: Number(m.duration_minutes) * 60,
+    totalSec: Number(m.duration_minutes) * 60,
+    submitted: false,
+    result: null
+  };
+  state.timerId = setInterval(() => {
+    if (!state.exam || state.exam.submitted) return stopTimer();
+    state.exam.remaining--;
+    const tEl = $('exam-timer');
+    if (tEl) {
+      tEl.textContent = fmtTime(Math.max(0, state.exam.remaining));
+      if (state.exam.remaining <= 60) tEl.classList.add('warn');
+    }
+    if (state.exam.remaining <= 0) submitMock();
+  }, 1000);
+  renderMock();
+}
+
+async function submitMock() {
+  if (!state.exam || state.exam.submitted) return;
+  stopTimer();
+  const ex = state.exam;
+  ex.submitted = true;
+  let correct = 0, wrong = 0, unattempted = 0;
+  ex.questions.forEach(q => {
+    const a = ex.answers[q.id];
+    if (a === undefined) unattempted++;
+    else if (a === Number(q.correct_index)) correct++;
+    else wrong++;
+  });
+  const marks = Number(ex.meta.marks_per_question || 1);
+  const neg = Number(ex.meta.negative_marking || 0);
+  const score = Number((correct * marks - wrong * neg).toFixed(2));
+  const maxScore = ex.questions.length * marks;
+  const pct = maxScore ? Number(((Math.max(0, score) / maxScore) * 100).toFixed(2)) : 0;
+  const dur = ex.totalSec - Math.max(0, ex.remaining);
+  ex.result = { correct, wrong, unattempted, score, maxScore, pct, dur };
+  try {
+    await fetch('/api/test-results', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({
+        student_name: ex.studentName,
+        scope: ex.meta.title,
+        total_questions: ex.questions.length,
+        correct_count: correct,
+        wrong_count: wrong,
+        unattempted_count: unattempted,
+        percentage: pct,
+        score,
+        duration_seconds: dur
+      })
+    });
+  } catch (e) { console.warn('Could not save result:', e); }
+  renderMock();
+}
+
+function renderMock() {
+  const app = $('app');
+  if (!state.exam) {
+    app.innerHTML = `
+      <div class="card">
+        <h3 style="margin:0 0 6px;color:var(--h)">Timed Mock Tests</h3>
+        <p class="tag" style="margin:0 0 10px">Enter your name to save your score to the portal database.</p>
+        <input id="st-name" placeholder="Your Name (e.g. Raman Nishad)" style="max-width:320px;width:100%">
+      </div>
+      <div class="grid">
+        ${state.mockTests.length ? state.mockTests.map(m => `
+          <div class="card">
+            <span class="badge">${m.subject_id ? E(subjectName(m.subject_id)) : 'All Subjects'}</span>
+            <h3 style="margin:8px 0 4px;color:var(--h)">${E(m.title)}</h3>
+            <div class="tag">${m.question_count} Questions · ${m.duration_minutes} mins · +${m.marks_per_question} / -${m.negative_marking}</div>
+            ${m.instructions ? `<p class="tag" style="margin:8px 0">${E(m.instructions)}</p>` : ''}
+            <button class="pb" onclick="startMock(${m.id})">Start Mock Test</button>
+          </div>`).join('') : '<div class="card tag">No mock tests available yet. Create one from Admin Panel → Mock Tests.</div>'}
+      </div>`;
+    return;
+  }
+
+  const ex = state.exam;
+  if (ex.submitted) {
+    const r = ex.result;
+    app.innerHTML = `
+      <div class="card">
+        <h2 style="margin:0 0 6px;color:var(--h)">Mock Test Result: ${E(ex.meta.title)}</h2>
+        <p class="tag">Student: <b>${E(ex.studentName)}</b> · Time taken: ${fmtTime(r.dur)}</p>
+        <div class="stats" style="margin-top:12px">
+          <div class="stat"><b>${r.score} / ${r.maxScore}</b><span>Final Score</span></div>
+          <div class="stat"><b>${r.pct}%</b><span>Percentage</span></div>
+          <div class="stat"><b style="color:var(--g)">${r.correct}</b><span>Correct</span></div>
+          <div class="stat"><b style="color:var(--r)">${r.wrong}</b><span>Wrong (-${ex.meta.negative_marking})</span></div>
+          <div class="stat"><b>${r.unattempted}</b><span>Unattempted</span></div>
+        </div>
+        <div class="row">
+          <button class="pb" onclick="state.exam=null;renderMock()">Take Another Test</button>
+          <button class="sb" onclick="go('home')">Back to Home</button>
+        </div>
+      </div>
+      <div class="card"><h3>Answer Review</h3>
+        ${ex.questions.map((q, idx) => {
+          const opts = JSON.parse(q.options_json || '[]');
+          const a = ex.answers[q.id];
+          return `<div style="border-bottom:1px solid var(--b);padding:12px 0">
+            <b>Q${idx+1}. ${E(q.question)}</b>
+            <div class="tag">Your Answer: ${a===undefined?'<i>Unattempted</i>':E(opts[a])} · Correct: <b style="color:var(--g)">${E(opts[q.correct_index])}</b></div>
+            ${q.explanation ? `<div class="exp">${E(q.explanation)}</div>` : ''}
+          </div>`;
+        }).join('')}
+      </div>`;
+    return;
+  }
+
+  const q = ex.questions[ex.idx];
+  const opts = JSON.parse(q.options_json || '[]');
+  const sel = ex.answers[q.id];
+  app.innerHTML = `
+    <div class="card">
+      <div class="row" style="justify-content:space-between;margin:0">
+        <div><b>${E(ex.meta.title)}</b><div class="tag">+${ex.meta.marks_per_question} / -${ex.meta.negative_marking} negative</div></div>
+        <div id="exam-timer" class="timer ${ex.remaining<=60?'warn':''}">${fmtTime(Math.max(0, ex.remaining))}</div>
+      </div>
+    </div>
+    <div class="card">
+      <span class="badge">Question ${ex.idx + 1} of ${ex.questions.length}</span>
+      <h3 style="margin:10px 0">${E(q.question)}</h3>
+      ${opts.map((o, i) => `<button class="opt ${sel===i?'sel':''}" onclick="state.exam.answers[${q.id}]=${i};renderMock()">${String.fromCharCode(65+i)}. ${E(o)}</button>`).join('')}
+      <div class="row" style="justify-content:space-between;margin-top:14px">
+        <div class="row" style="margin:0">
+          <button class="sb" ${ex.idx===0?'disabled':''} onclick="state.exam.idx--;renderMock()">← Prev</button>
+          <button class="sb" onclick="state.exam.marked[${q.id}]=!state.exam.marked[${q.id}];renderMock()">${ex.marked[q.id]?'Unmark Review':'Mark for Review'}</button>
+          <button class="pb" ${ex.idx>=ex.questions.length-1?'disabled':''} onclick="state.exam.idx++;renderMock()">Next →</button>
+        </div>
+        <button class="gb" onclick="if(confirm('Submit mock test now?')) submitMock()">Submit Test</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="tag">Question Palette (Green = Answered, Yellow = Marked for Review)</div>
+      <div class="palette">
+        ${ex.questions.map((x, i) => {
+          let cls = 'pal-btn';
+          if (i === ex.idx) cls += ' cur';
+          if (ex.marked[x.id]) cls += ' rev';
+          else if (ex.answers[x.id] !== undefined) cls += ' ans';
+          return `<button class="${cls}" onclick="state.exam.idx=${i};renderMock()">${i+1}</button>`;
+        }).join('')}
+      </div>
+    </div>`;
+}
+
+async function render() {
+  $('nav').innerHTML = navItems.map(([k,t]) => `<button class="${state.view===k?'on':''}" onclick="go('${k}')">${t}</button>`).join('');
+  const app = $('app');
+  try {
+    if (state.view === 'home') {
+      app.innerHTML = `
+        <div class="card hero">
+          <h2>${E(state.settings.site_title || 'Raman MBA Study Portal')}</h2>
+          <p>${E(state.settings.site_subtitle || 'LPU Online MBA · Semester 1 Complete Learning Portal')}</p>
+          <div class="row" style="margin-top:14px;margin-bottom:0">
+            <button class="pb" style="background:#fff;color:var(--n)" onclick="go('practice')">Start MCQ Practice</button>
+            <button class="sb" style="background:transparent;color:#fff;border-color:#fff" onclick="go('mock')">Take Mock Test</button>
+            <button class="sb" style="background:transparent;color:#fff;border-color:#fff" onclick="go('materials')">Study Notes (PDF)</button>
+          </div>
+        </div>
+        <div class="stats">
+          <div class="stat"><b>${state.subjects.length || 5}</b><span>Core Subjects</span></div>
+          <div class="stat"><b>${state.units.length || 70}</b><span>Units Covered</span></div>
+          <div class="stat"><b>${state.mockTests.length}</b><span>Active Mock Tests</span></div>
+          <div class="stat"><b>${state.announcements.length}</b><span>Announcements</span></div>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0;color:var(--h)">Latest Announcements</h3>
+          ${state.announcements.length ? state.announcements.slice(0,4).map(a => `
+            <div style="border-bottom:1px solid var(--b);padding:10px 0">
+              ${a.is_important ? '<span class="badge imp">Important</span> ' : ''}<b>${E(a.title)}</b>
+              <div class="tag">${E(a.content)}</div>
+            </div>`).join('') : '<div class="tag">No announcements yet.</div>'}
+        </div>
+        <h3 style="color:var(--h)">MBA Semester 1 Subjects</h3>
+        <div class="grid">
+          ${state.subjects.map(s => `
+            <div class="card">
+              <span class="badge">14 Units</span>
+              <h3 style="margin:8px 0 6px;color:var(--h)">${E(s.name)}</h3>
+              <p class="tag">${E(s.description)}</p>
+              <div class="row" style="margin-bottom:0">
+                <button class="pb" onclick="state.pSub='${s.id}';state.pUnit='';state.view='practice';render();loadPracticeMcqs()">Practice MCQs</button>
+                <button class="sb" onclick="go('materials')">PDF Notes</button>
+              </div>
+            </div>`).join('')}
+        </div>`;
+    } else if (state.view === 'subjects') {
+      app.innerHTML = `<div class="card"><h3 style="margin:0;color:var(--h)">All MBA Semester 1 Subjects</h3></div><div class="grid">
+        ${state.subjects.map(s => `<div class="card"><span class="badge">Semester 1 · 14 Units</span><h3>${E(s.name)}</h3><p class="tag">${E(s.description)}</p>
+          <button class="pb" onclick="state.pSub='${s.id}';state.view='practice';render();loadPracticeMcqs()">Open MCQs</button></div>`).join('')}</div>`;
+    } else if (state.view === 'practice') {
+      renderPractice();
+      if (!state.mcqs.length) loadPracticeMcqs();
+    } else if (state.view === 'mock') {
+      renderMock();
+    } else if (state.view === 'materials') {
+      const list = await api('/api/materials');
+      app.innerHTML = `<div class="card"><h3 style="margin-top:0;color:var(--h)">Study Materials & PDF Notes</h3>
+        ${list.length ? list.map(m => `<div style="border-bottom:1px solid var(--b);padding:12px 0">
+          <span class="badge">${E(m.material_type)}</span> <b>${E(m.title)}</b>
+          <div class="tag">${E(m.subject_name || 'General')} ${m.unit_number ? '· Unit ' + m.unit_number : ''}</div>
+          <p class="tag">${E(m.description)}</p>
+          ${m.file_key ? `<a class="pb" href="/api/files/${encodeURIComponent(m.file_key)}" target="_blank">Download PDF</a> ` : ''}
+          ${m.external_url ? `<a class="sb" href="${E(m.external_url)}" target="_blank">Open Link</a>` : ''}
+        </div>`).join('') : '<div class="tag">No study materials uploaded yet. Add them from Admin Panel → Study Materials.</div>'}</div>`;
+    } else if (state.view === 'videos') {
+      const list = await api('/api/videos');
+      app.innerHTML = `<div class="card"><h3 style="margin:0;color:var(--h)">Video Lectures</h3></div><div class="grid">
+        ${list.length ? list.map(v => `<div class="card"><b>${E(v.title)}</b><div class="tag">${E(v.subject_name || 'General')}</div><p class="tag">${E(v.description)}</p><a class="pb" href="${E(v.youtube_url)}" target="_blank">Watch on YouTube</a></div>`).join('') : '<div class="card tag">No videos added yet.</div>'}</div>`;
+    } else if (state.view === 'announcements') {
+      const list = await api('/api/announcements');
+      app.innerHTML = `<div class="card"><h3 style="margin-top:0;color:var(--h)">Announcements</h3>
+        ${list.length ? list.map(a => `<div style="border-bottom:1px solid var(--b);padding:12px 0">
+          ${a.image_key ? `<img class="media-img" src="/api/files/${encodeURIComponent(a.image_key)}" alt="${E(a.title)}">` : ''}
+          ${a.is_important ? '<span class="badge imp">Important</span> ' : ''}<b>${E(a.title)}</b><p class="tag">${E(a.content)}</p></div>`).join('') : '<div class="tag">No announcements yet.</div>'}</div>`;
+    } else if (state.view === 'resources') {
+      const list = await api('/api/resources');
+      app.innerHTML = `<div class="card"><h3 style="margin:0;color:var(--h)">Student Resources</h3></div><div class="grid">
+        ${list.length ? list.map(r => `<div class="card"><span class="badge">${E(r.category)}</span><h4>${E(r.title)}</h4><p class="tag">${E(r.description)}</p>${r.url?`<a class="pb" href="${E(r.url)}" target="_blank">Open Resource</a>`:''}</div>`).join('') : '<div class="card tag">No resources added yet.</div>'}</div>`;
+    } else if (state.view === 'blogs') {
+      const list = await api('/api/blogs');
+      app.innerHTML = `<div class="card"><h3 style="margin-top:0;color:var(--h)">Blogs & Exam Tips</h3>
+        ${list.length ? list.map(b => `<div style="border-bottom:1px solid var(--b);padding:14px 0">
+          ${b.featured_image_key ? `<img class="media-img" src="/api/files/${encodeURIComponent(b.featured_image_key)}" alt="${E(b.title)}">` : ''}
+          <span class="badge">${E(b.category)}</span><h3>${E(b.title)}</h3><p class="tag">${E(b.excerpt || b.content.slice(0,220))}</p></div>`).join('') : '<div class="tag">No published blogs yet.</div>'}</div>`;
+    } else if (state.view === 'founder') {
+      const f = state.founder || {};
+      app.innerHTML = `<div class="card">
+        <h2 style="color:var(--h);margin-top:0">${E(f.name || 'Raman Nishad')}</h2>
+        <div class="badge">${E(f.role_title || 'Founder, Raman MBA Student Help Portal')}</div>
+        <p style="margin-top:12px"><b>Mission:</b> ${E(f.mission)}</p>
+        <p>${E(f.bio)}</p>
+        <div class="disclaimer">${E(f.disclaimer || 'This is an independent student-help platform and is not officially affiliated with or endorsed by Lovely Professional University (LPU).')}</div>
+      </div>`;
+    } else if (state.view === 'contact') {
+      app.innerHTML = `<div class="card"><h3 style="margin-top:0;color:var(--h)">Contact / Feedback</h3>
+        <form onsubmit="sendFeedback(event)">
+          <div class="row"><input id="fb-name" placeholder="Your Name" required style="flex:1"><input id="fb-email" type="email" placeholder="Your Email (optional)" style="flex:1"></div>
+          <div class="row"><input id="fb-subject" placeholder="Subject" style="width:100%"></div>
+          <div class="row"><textarea id="fb-msg" placeholder="Write your feedback or request..." required></textarea></div>
+          <button class="pb" type="submit">Send Feedback</button>
+          <span id="fb-status" class="tag" style="margin-left:10px"></span>
+        </form></div>`;
+    }
+  } catch (e) {
+    app.innerHTML = `<div class="card"><h3>Unable to load data</h3><p class="tag">${E(e.message)}. Make sure Cloudflare D1 migrations are applied.</p></div>`;
+  }
+}
+
+async function sendFeedback(e) {
+  e.preventDefault();
+  $('fb-status').textContent = 'Sending...';
+  const r = await fetch('/api/feedback', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({
+      name: $('fb-name').value, email: $('fb-email').value,
+      subject: $('fb-subject').value, message: $('fb-msg').value
+    })
+  });
+  $('fb-status').textContent = r.ok ? 'Thank you! Feedback submitted.' : 'Error sending feedback.';
+  if (r.ok) e.target.reset();
+}
+
+(async function init() {
+  const savedTheme = localStorage.getItem('theme');
+  if (savedTheme) { document.documentElement.setAttribute('data-theme', savedTheme); $('theme-btn').textContent = savedTheme==='dark'?'Light Mode':'Dark Mode'; }
+  try {
+    const data = await api('/api/bootstrap');
+    state.settings = data.settings || {};
+    state.subjects = data.subjects || [];
+    state.units = data.units || [];
+    state.announcements = data.announcements || [];
+    state.mockTests = data.mock_tests || [];
+    state.founder = data.founder || null;
+    applySettings(state.settings);
+  } catch (e) { console.warn(e); }
+  render();
+})();
+</script>
+</body>
+</html>
